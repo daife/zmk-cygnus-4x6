@@ -8,12 +8,44 @@
         compatible = "zmk,combos";
 
         bt2 {
-            bindings = <&tog 4>;
+            bindings = <&mo 4>;
+            timeout-ms = <50>;
             key-positions = <48 53>;
         };
     };
 
+    macros {
+        bt_select: bt_select {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings = <&macro_param_1to2>, <&bt BT_SEL MACRO_PLACEHOLDER>;
+        };
+
+        bt_clear: bt_clear {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+    };
+
     behaviors {
+        // Ignore short taps, even when another key is pressed.
+        hold_select: hold_select {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1000>;
+            bindings = <&bt_select>, <&none>;
+        };
+
+        hold_clear: hold_clear {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1000>;
+            bindings = <&bt_clear>, <&none>;
+        };
+
         hml: hml {
             compatible = "zmk,behavior-hold-tap";
             label = "HOME_ROW_LEFT";
@@ -108,8 +140,8 @@
 
         bluetooth {
             bindings = <
-&bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &trans  &bt BT_CLR    &trans  &trans  &trans  &trans  &trans  &trans
-&bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &trans  &bt BT_CLR    &trans  &trans  &trans  &trans  &trans  &trans
+&hold_select 0 0  &hold_select 1 0  &hold_select 2 0  &hold_select 3 0  &trans  &hold_clear 0 0    &trans  &trans  &trans  &trans  &trans  &trans
+&hold_select 0 0  &hold_select 1 0  &hold_select 2 0  &hold_select 3 0  &trans  &hold_clear 0 0    &trans  &trans  &trans  &trans  &trans  &trans
 &trans        &trans        &trans        &trans        &trans  &trans        &trans  &trans  &trans  &trans  &trans  &trans
 &trans        &trans        &trans        &trans        &trans  &trans        &trans  &trans  &trans  &trans  &trans  &trans
                                           &trans        &trans  &trans        &trans  &trans  &trans
